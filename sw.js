@@ -3,7 +3,7 @@
    Reads mirrored reminder state from IndexedDB (service workers can't see
    the page's localStorage), since periodicsync can fire with no page open. */
 
-const CACHE = 'bloom-shell-v5';
+const CACHE = 'bloom-shell-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', event => {
@@ -24,7 +24,8 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(res => {
-        if (res.ok && new URL(event.request.url).origin === self.location.origin) {
+        // status 200 only: audio arrives as 206 partial chunks, which the cache rejects
+        if (res.status === 200 && new URL(event.request.url).origin === self.location.origin) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(event.request, copy));
         }

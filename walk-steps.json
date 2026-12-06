@@ -1,0 +1,61 @@
+{
+  "duration": 415.72,
+  "steps": [
+    {
+      "id": "intro",
+      "title": "Before you start",
+      "detail": "Eyes open and on your path. Skip the blink sets near traffic or crossings.",
+      "start": 0.0,
+      "credit": false
+    },
+    {
+      "id": "blink1",
+      "title": "Complete blinks",
+      "detail": "10 full blinks — lids meet fully, then open. Quick, not squeezed.",
+      "start": 26.55,
+      "credit": false
+    },
+    {
+      "id": "gaze",
+      "title": "Soft far gaze",
+      "detail": "Rest your eyes on something far ahead for 20 seconds. Keep blinking normally.",
+      "start": 91.35,
+      "credit": false
+    },
+    {
+      "id": "swing",
+      "title": "Free arm swing",
+      "detail": "Let the left arm hang loose and swing. Bigger only if comfortable.",
+      "start": 131.25,
+      "credit": true
+    },
+    {
+      "id": "squeeze",
+      "title": "Shoulder-blade squeezes",
+      "detail": "8 squeezes: draw the blades back and down, hold, release. Arms relaxed.",
+      "start": 211.74,
+      "credit": true
+    },
+    {
+      "id": "rolls",
+      "title": "Shoulder rolls",
+      "detail": "8 slow rolls: up, back, and down. Small and easy.",
+      "start": 293.55,
+      "credit": true
+    },
+    {
+      "id": "blink2",
+      "title": "Complete blinks, again",
+      "detail": "10 more full blinks to refresh the tear film.",
+      "start": 347.81,
+      "credit": true
+    },
+    {
+      "id": "done",
+      "title": "Done",
+      "detail": "Counts as today’s eye break. Your home shoulder session is still the main treatment.",
+      "start": 396.49,
+      "credit": true
+    }
+  ]
+}

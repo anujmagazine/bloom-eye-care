@@ -25,7 +25,8 @@
   .p-eyes{--acc:#e2a25c; --acc2:#f0bd82; --btn1:#8a5f30; --btn2:#6e4a24; --btnb:#a5713a}
   .p-shoulder{--acc:#76b3aa; --acc2:#a6d3cb; --btn1:#3d6c66; --btn2:#2c524d; --btnb:#5b8f87}
   .p-habits{--acc:#94b38f; --acc2:#bdd6b7; --btn1:#4d6a48; --btn2:#3a5136; --btnb:#6a8a64}
-  .p-eyes,.p-shoulder,.p-habits{
+  .p-walk{--acc:#8fa9bd; --acc2:#b8cddd; --btn1:#3f5a6e; --btn2:#2f4555; --btnb:#5f7d93}
+  .p-eyes,.p-shoulder,.p-habits,.p-walk{
     --accbg:color-mix(in srgb, var(--acc) 10%, transparent);
     --accline:color-mix(in srgb, var(--acc) 36%, transparent);
   }
@@ -60,6 +61,18 @@
     animation:rise .5s cubic-bezier(.2,.8,.3,1) both}
   .prog:nth-child(3){animation-delay:.08s}
   .prog:nth-child(4){animation-delay:.16s}
+  .prog:nth-child(5){animation-delay:.24s}
+  .walk-steps{display:flex;flex-direction:column;gap:6px}
+  .walk-step{display:flex;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+  .walk-step .n{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--faint)}
+  .walk-step b{display:block;font-size:14.5px;color:var(--text)}
+  .walk-step span{font-size:12.5px;color:var(--dim)}
+  .walk-step.now{border-color:var(--acc);background:var(--accbg)}
+  .walk-step.now .n{border-color:var(--acc);color:var(--acc2)}
+  .walk-step.past .n{background:var(--acc);border-color:var(--acc);color:#1d2630}
+  .walk-bar{height:6px;border-radius:999px;background:var(--card2);overflow:hidden;margin:14px 0 6px}
+  .walk-bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s linear}
+  .walk-time{display:flex;justify-content:space-between;font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums;margin-bottom:14px}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .prog-head{display:flex;gap:14px;align-items:center}
   .prog-ico{width:52px;height:52px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;
@@ -345,6 +358,17 @@
       <div class="prog-actions">
         <button class="btn-acc" onclick="startRoutine('shoulder')">Start shoulder session<small>3 exercises · about 5 minutes</small></button>
         <button class="btn-ghost" onclick="openSheet('shoulder')">Details</button>
+      </div>
+    </div>
+
+    <div class="prog p-walk">
+      <div class="prog-head">
+        <div class="prog-ico"><svg viewBox="0 0 40 40" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="7" r="3.5"/><path d="M19 13l-4 9 6 3v11M19 13l6 6 6 1M15 22l-5 4M21 25l-6 10"/></svg></div>
+        <div><div class="prog-title">Walking routine</div><div class="prog-sub">Hands-free audio · 7 min · counts as an eye break</div></div>
+      </div>
+      <div class="status" id="walk-status"><div class="dot"></div><div id="walk-status-text"></div></div>
+      <div class="prog-actions">
+        <button class="btn-acc" onclick="openSheet('walk')">Walking routine<small>Earphones in, phone in pocket</small></button>
       </div>
     </div>
 
@@ -1020,6 +1044,104 @@ function goalPills(done,goal,label){
 }
 
 /* =================================================================
+   WALKING ROUTINE — one pre-recorded audio track (gen_walk_audio.py),
+   because phones pause page timers and speech when the screen locks
+   but keep playing media.
+   ================================================================= */
+let walkAudio=null, walkSteps=null, walkCredited=false;
+const fmtTime = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const walkedToday = () => todayOf('eyes').some(s=>s.walk);
+async function loadWalkSteps(){
+  if(walkSteps) return;
+  try{ walkSteps=await (await fetch('walk-steps.json')).json() }catch(e){ walkSteps=null }
+  // one full download so the service worker can keep it for walks with no signal
+  try{ if('caches' in window && !(await caches.match('walk-guide.mp3'))) fetch('walk-guide.mp3').catch(()=>{}) }catch(e){}
+}
+function ensureWalkAudio(){
+  if(walkAudio) return walkAudio;
+  walkAudio=new Audio('walk-guide.mp3');
+  walkAudio.preload='auto';
+  walkAudio.addEventListener('timeupdate',()=>{ checkWalkCredit(); if(currentSheet==='walk') updateWalkUI() });
+  walkAudio.addEventListener('play',()=>{ if(walkAudio.currentTime<1) walkCredited=false; updateWalkUI(); renderWalkCard() });
+  walkAudio.addEventListener('pause',()=>{ updateWalkUI(); renderWalkCard() });
+  walkAudio.addEventListener('ended',()=>{ checkWalkCredit(true); updateWalkUI() });
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata=new MediaMetadata({title:'Walking routine', artist:'Bloom', artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.setActionHandler('play',()=>walkAudio.play());
+    navigator.mediaSession.setActionHandler('pause',()=>walkAudio.pause());
+  }
+  return walkAudio;
+}
+function toggleWalk(){
+  const a=ensureWalkAudio(); // created inside the tap so play() keeps the user gesture
+  if(a.paused){ if(a.ended) a.currentTime=0; a.play().catch(()=>toast('Couldn\'t start audio — tap Play again')) }
+  else a.pause();
+}
+function restartWalk(){ const a=ensureWalkAudio(); a.currentTime=0; walkCredited=false; a.play().catch(()=>{}) }
+function checkWalkCredit(ended){
+  if(walkCredited || !walkAudio || !walkSteps) return;
+  const creditAt=walkSteps.steps.find(s=>s.credit)?.start ?? walkSteps.duration;
+  if(!ended && walkAudio.currentTime<creditAt) return;
+  walkCredited=true;
+  DB.sessions.push({d:todayStr(), t:Date.now(), ex:['walk'], p:'eyes', walk:true});
+  save(); mirrorReminderState(); renderHome();
+  toast('🚶 Walking routine counted as today\'s eye break');
+}
+function currentWalkStep(){
+  const t=walkAudio?walkAudio.currentTime:0;
+  let idx=0;
+  walkSteps.steps.forEach((s,i)=>{ if(t>=s.start) idx=i });
+  return idx;
+}
+function walkSheetHtml(){
+  if(!walkSteps) return `<div class="sheet-title">Walking routine</div><div class="info">Couldn't load the routine. Check your connection and try again.</div>`;
+  return `
+    <div class="sheet-title">Walking routine</div>
+    <div class="sheet-sub">Hands-free audio guide · ${fmtTime(walkSteps.duration)} · counts as today's eye break.</div>
+    <div class="info accent"><b>How to use:</b> earphones in, press Play, lock your phone and put it away. The guide keeps playing and tells you what to do.</div>
+    <button class="btn-acc" style="width:100%" id="walk-play" onclick="toggleWalk()">Play</button>
+    <div class="walk-bar"><i id="walk-bar"></i></div>
+    <div class="walk-time"><span id="walk-pos">0:00</span><button class="mini" onclick="restartWalk()">Restart</button><span>${fmtTime(walkSteps.duration)}</span></div>
+    <div class="walk-steps" id="walk-steps">${walkSteps.steps.filter(s=>s.id!=='done').map((s,i)=>`
+      <div class="walk-step" data-i="${i}"><div class="n">${i+1}</div><div><b>${esc(s.title)}</b><span>${esc(s.detail)}</span></div></div>`).join('')}</div>
+    <div class="info" style="margin-top:14px"><h3>Safety first</h3><ul>
+      <li>Your eyes stay open — the blinks are quick, full blinks, never long closes.</li>
+      <li>Skip the blink sets near traffic, crossings or uneven ground.</li>
+      <li>Stop an exercise if your shoulder pain goes sharp, or your vision blurs or doubles.</li></ul></div>
+    <div class="info"><h3>On runs</h3>Run with your left arm relaxed and bent at a comfortable angle — don't clamp it to your side. Use the blink sets while running if you like, but do the shoulder squeezes and rolls during a walking warm-up or cool-down.</div>
+    <div class="info"><h3>Before you head out</h3><ul>
+      <li><b>Wraparound sunglasses</b> on bright or windy days. Wind speeds up tear evaporation, and dark lenses already ease your light sensitivity.</li>
+      <li>If your doctor has you on lubricating drops, ask whether to use them before longer walks in dry or windy weather.</li>
+      <li>Carry bags on your right side or use both backpack straps, so the left shoulder can swing freely.</li></ul></div>
+    <div class="info"><h3>Why these exercises</h3><ul>
+      <li><b>The walk itself helps your eyes.</b> Aerobic exercise increased tear secretion and tear-film stability in dry-eye patients (BMC Ophthalmology, 2021).</li>
+      <li><b>Complete blinks</b> — the same blink training that helps dry eye at home, adapted with no long eye closures.</li>
+      <li><b>Arm swing</b> — keeping the shoulder moving within comfort is the core NHS advice for frozen shoulder; walking gives you a free, gentle swing.</li>
+      <li><b>Shoulder-blade squeezes and rolls</b> — scapular exercises added to standard rehab improved pain, function and outward rotation in randomized trials (Celik 2010; J Manipulative Physiol Ther, 2023).</li></ul></div>
+    <div class="note">This adds to — doesn't replace — your home shoulder session, which stretches the stiff joint capsule. It counts as an eye break, not as a shoulder session.</div>`;
+}
+function updateWalkUI(){
+  if(currentSheet!=='walk' || !walkSteps) return;
+  const a=walkAudio, t=a?a.currentTime:0, idx=currentWalkStep();
+  const playBtn=document.getElementById('walk-play');
+  if(playBtn) playBtn.textContent = a && !a.paused ? 'Pause' : (t>0 && !(a&&a.ended) ? 'Resume' : 'Play');
+  const bar=document.getElementById('walk-bar'); if(bar) bar.style.width=(t/walkSteps.duration*100)+'%';
+  const pos=document.getElementById('walk-pos'); if(pos) pos.textContent=fmtTime(t);
+  document.querySelectorAll('#walk-steps .walk-step').forEach(el=>{
+    const i=+el.dataset.i, started = a && (t>0 || !a.paused);
+    el.classList.toggle('now', started && i===idx && !(a&&a.ended));
+    el.classList.toggle('past', started && (i<idx || (a&&a.ended)));
+  });
+}
+function renderWalkCard(){
+  const st=document.getElementById('walk-status'), txt=document.getElementById('walk-status-text');
+  st.classList.remove('due');
+  if(walkAudio && !walkAudio.paused) txt.textContent='Playing now…';
+  else if(walkedToday()) txt.textContent='Done today ✓ — counted as an eye break';
+  else txt.textContent='For your next walk or run';
+}
+
+/* =================================================================
    SHOULDER WEEKLY PROGRESS CHECK
    ================================================================= */
 const ROT_OPTS=[{v:0,label:'Straight ahead'},{v:15,label:'~15°'},{v:30,label:'~30°'},{v:45,label:'~45°'},{v:60,label:'60°+'}];
@@ -1304,6 +1426,7 @@ function renderHome(){
   } else offer.classList.add('hidden');
   renderEyesCard();
   renderShoulderCard();
+  renderWalkCard();
   renderHabitsCard();
 }
 
@@ -1497,6 +1620,17 @@ function habitsSheetHtml(){
 let currentSheet=null;
 function openSheet(pid){
   currentSheet=pid;
+  if(pid==='walk'){
+    const sheet=document.getElementById('sheet');
+    sheet.className='p-walk'; sheet.scrollTop=0;
+    document.getElementById('sheet-body').innerHTML='<div class="sheet-title">Walking routine</div><div class="sheet-sub">Loading…</div>';
+    loadWalkSteps().then(()=>{
+      if(currentSheet!=='walk') return;
+      document.getElementById('sheet-body').innerHTML=walkSheetHtml();
+      updateWalkUI();
+    });
+    return;
+  }
   if(pid==='check'){
     const today=DB.shoulderChecks.find(c=>c.d===todayStr());
     draft = today ? {reach:today.reach, rot:today.rot, pain:today.pain, fn:{...today.fn}} : {reach:null, rot:null, pain:null, fn:{}};

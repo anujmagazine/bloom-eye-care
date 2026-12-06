@@ -51,6 +51,22 @@ week. The first check is your baseline. Progress → Shoulder charts each measur
 Bloom flags two situations: worst pain 3+ points above baseline (right away), or no measurable improvement
 across 6 weeks of checks — both are reasons to see your doctor rather than wait.
 
+### Walking routine — hands-free, about 7 minutes
+
+A pre-recorded audio guide (`walk-guide.mp3`, built by `gen_walk_audio.py`) for walks and runs: earphones in, press
+Play, lock the phone. Audio is used because phones pause the app's timers and voice when the screen locks, but keep
+playing media. It counts as that day's eye break (credited once the eye section is done), not as a shoulder session.
+
+| Step | Why |
+|---|---|
+| **Complete blinks** — 2 × 10 quick, full blinks (no long eye closures while walking) | Blink training for dry eye, adapted for walking safely |
+| **Soft far gaze** — 20s on something far ahead | Visual rest; walking itself raises tear secretion (BMC Ophthalmology, 2021) |
+| **Free arm swing** — left arm loose, slightly bigger only if comfortable | Keep the shoulder moving within comfort (NHS frozen-shoulder advice) |
+| **Shoulder-blade squeezes** (8) and **shoulder rolls** (8), arms at sides | Scapular exercises improved pain and function when added to standard rehab (Celik 2010; JMPT 2023) |
+
+Tips in the app: wraparound sunglasses on bright or windy days, carry bags on the right side, and on runs keep the
+left arm relaxed and do the shoulder exercises in a walking warm-up or cool-down.
+
 ### 3. Habits — one quick check-in a day
 
 Track anything, in two kinds:
