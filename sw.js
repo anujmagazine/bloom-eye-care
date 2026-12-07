@@ -3,7 +3,7 @@
    Reads mirrored reminder state from IndexedDB (service workers can't see
    the page's localStorage), since periodicsync can fire with no page open. */
 
-const CACHE = 'bloom-shell-v6';
+const CACHE = 'bloom-shell-v7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', event => {
