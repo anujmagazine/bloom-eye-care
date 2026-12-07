@@ -1,5 +1,5 @@
 {
-  "duration": 415.72,
+  "duration": 423.36,
   "steps": [
     {
       "id": "intro",
@@ -24,37 +24,37 @@
     },
     {
       "id": "swing",
-      "title": "Free arm swing",
-      "detail": "Let the left arm hang loose and swing. Bigger only if comfortable.",
+      "title": "Arm swing",
+      "detail": "Swing your left arm the same as your right.",
       "start": 131.25,
       "credit": true
     },
     {
       "id": "squeeze",
-      "title": "Shoulder-blade squeezes",
-      "detail": "8 squeezes: draw the blades back and down, hold, release. Arms relaxed.",
-      "start": 211.74,
+      "title": "Shoulders back",
+      "detail": "8 times: pull your shoulders back, hold, relax.",
+      "start": 198.92,
       "credit": true
     },
     {
       "id": "rolls",
-      "title": "Shoulder rolls",
-      "detail": "8 slow rolls: up, back, and down. Small and easy.",
-      "start": 293.55,
+      "title": "Shoulder circles",
+      "detail": "8 times: shoulders up, back, down.",
+      "start": 279.42,
       "credit": true
     },
     {
       "id": "blink2",
       "title": "Complete blinks, again",
       "detail": "10 more full blinks to refresh the tear film.",
-      "start": 347.81,
+      "start": 355.46,
       "credit": true
     },
     {
       "id": "done",
       "title": "Done",
       "detail": "Counts as today’s eye break. Your home shoulder session is still the main treatment.",
-      "start": 396.49,
+      "start": 404.13,
       "credit": true
     }
   ]

@@ -9,6 +9,7 @@ import json, math, os, struct, subprocess, tempfile, wave
 RATE = 22050
 VOICE = "Microsoft Zira Desktop"
 HERE = os.path.dirname(os.path.abspath(__file__))
+COUNT = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight"]
 
 # ('section', id, title, detail, credit) marks a step shown in the app.
 # ('say', text) speaks; ('pause', s) is silence; ('beat', text, s) speaks then pads to s seconds; ('chime',).
@@ -35,27 +36,30 @@ SCRIPT = [
     ('say', "And let your gaze move naturally again."),
     ('pause', 3),
 
-    ('section', 'swing', 'Free arm swing', 'Let the left arm hang loose and swing. Bigger only if comfortable.', True),
+    # Shoulder: one plain sentence per move, then a spoken cue for every movement and a rep count.
+    ('section', 'swing', 'Arm swing', 'Swing your left arm the same as your right.', True),
     ('chime',),
-    ('say', "Now your shoulder. Let your left arm hang loose and swing naturally as you walk. Don't hold it stiff, and keep your hand out of your pocket."),
+    ('say', "Now your shoulder. Three easy moves."),
+    ('say', "Move one. Swing your left arm, the same as your right."),
     ('pause', 20),
-    ('say', "If it's comfortable, let the swing get a little bigger. Forward and back, never forced. A mild stretch is fine. Sharp pain is not."),
-    ('pause', 30),
-    ('say', "Back to a natural, easy swing."),
+    ('say', "If it feels okay, swing both arms a little more."),
+    ('pause', 25),
+    ('say', "Good. Normal walking."),
     ('pause', 3),
 
-    ('section', 'squeeze', 'Shoulder-blade squeezes', '8 squeezes: draw the blades back and down, hold, release. Arms relaxed.', True),
+    ('section', 'squeeze', 'Shoulders back', '8 times: pull your shoulders back, hold, relax.', True),
     ('chime',),
-    ('say', "Shoulder-blade squeezes. Arms relaxed by your sides. Gently draw your shoulder blades back and down, as if tucking them into your back pockets. Don't shrug."),
+    ('say', "Move two. Shoulders back. Pull your shoulders back, like standing tall. Then relax. Eight times."),
     ('pause', 1),
-    *[item for _ in range(8) for item in (('beat', 'Squeeze, and hold', 5), ('beat', 'Release', 3))],
+    *[item for n in COUNT for item in (('beat', f"{n}. Pull back", 3), ('beat', 'Hold', 2), ('beat', 'Relax', 3))],
     ('pause', 2),
 
-    ('section', 'rolls', 'Shoulder rolls', '8 slow rolls: up, back, and down. Small and easy.', True),
+    ('section', 'rolls', 'Shoulder circles', '8 times: shoulders up, back, down.', True),
     ('chime',),
-    ('say', "Shoulder rolls. Slowly lift your shoulders up, roll them back, and let them drop down. Small and easy."),
+    ('say', "Move three. Shoulder circles. Shoulders up, then back, then down. Eight times."),
     ('pause', 1),
-    *[('beat', 'Roll', 5) for _ in range(8)],
+    *[item for n in COUNT for item in (('beat', f"{n}. Up", 2), ('beat', 'Back', 2), ('beat', 'Down', 2.5))],
+    ('say', "Well done. Shoulders done."),
     ('pause', 2),
 
     ('section', 'blink2', 'Complete blinks, again', '10 more full blinks to refresh the tear film.', True),
